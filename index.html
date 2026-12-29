@@ -82,17 +82,17 @@ a{color:#25d366;text-decoration:none;font-weight:700}
 <script>
 const $=id=>document.getElementById(id);
 const BARBERS=["ياسين","عمر"];
-let services=JSON.parse(localStorage.getItem("hajzi_services")||"null")||[
- {name:"حلاقة",price:30,dur:30},
- {name:"لحية",price:20,dur:20},
- {name:"حلاقة + لحية",price:45,dur:45},
- {name:"حلاقة + صباغة",price:80,dur:60}
+let services=JSON.parse(localStorage.getItem("hajzi_services2")||"null")||[
+ {name:"حلاقة",price:40,dur:30},
+ {name:"لحية",price:25,dur:20},
+ {name:"حلاقة + لحية",price:60,dur:45},
+ {name:"حلاقة + صباغة",price:100,dur:60}
 ];
 let bookings=JSON.parse(localStorage.getItem("hajzi_bookings")||"[]");
 let blocks=JSON.parse(localStorage.getItem("hajzi_blocks")||"[]");
 let closed=JSON.parse(localStorage.getItem("hajzi_closed")||"[]");
 let selBarber=BARBERS[0],selService=0,selDay=0,selSlot=null;
-let adminRange="today",adminBarber="الكل";
+let adminRange="week",adminBarber="الكل";
 const OPEN=10*60,CLOSE=21*60;
 const fmtT=m=>String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
 function dayDate(i){const d=new Date();d.setDate(d.getDate()+i);return d}
@@ -135,6 +135,7 @@ function isFree(start,dur,barber,day,ignoreId){
  return true;
 }
 function renderSlots(){
+ $("bookMsg").innerText="";
  const dur=services[selService].dur;
  const now=new Date(),nowMin=now.getHours()*60+now.getMinutes();
  let html="";
@@ -155,11 +156,15 @@ function book(){
  if(selSlot===null){$("bookMsg").innerText="اختار الوقت أولا";return}
  if(!name||phone.length!==10){$("bookMsg").innerText="عمر الاسم ورقم صحيح بحال 0612345678";return}
  const s=services[selService];
- if(!isFree(selSlot,s.dur,selBarber,dayKey(selDay))){$("bookMsg").innerText="هاد الوقت تحجز، اختار آخر";renderSlots();return}
+ if(!isFree(selSlot,s.dur,selBarber,dayKey(selDay))){
+  selSlot=null;renderSlots();
+  $("bookMsg").innerText="هاد الوقت تحجز، اختار آخر";return;
+ }
  bookings.push({id:Date.now(),name,phone,barber:selBarber,service:s.name,price:s.price,
   dur:s.dur,day:dayKey(selDay),start:selSlot});
  saveAll();
  $("client").style.display="none";$("done").style.display="block";
+ window.scrollTo(0,0);
  $("doneText").innerHTML="مرحبا <b>"+name+"</b><br>"+s.name+" مع "+selBarber+
   "<br>"+dayLabel(selDay)+" مع "+fmtT(selSlot)+"<br>المجموع: "+s.price+" درهم";
 }
@@ -172,6 +177,7 @@ function openAdmin(){
 }
 function showAdmin(){
  $("client").style.display="none";$("done").style.display="none";$("admin").style.display="block";
+ window.scrollTo(0,0);
  const today=dayKey(0),weekEnd=dayKey(6);
  const tList=bookings.filter(b=>b.day===today);
  const wList=bookings.filter(b=>b.day>=today&&b.day<=weekEnd);
@@ -240,11 +246,12 @@ function cancelBooking(id){
 }
 function savePrices(){
  services.forEach((s,i)=>s.price=+$("price"+i).value||s.price);
- localStorage.setItem("hajzi_services",JSON.stringify(services));
+ localStorage.setItem("hajzi_services2",JSON.stringify(services));
  alert("تسجلو الأثمنة");
 }
 function closeAdmin(){
- $("admin").style.display="none";$("client").style.display="block";renderChips();
+ $("admin").style.display="none";$("client").style.display="block";
+ window.scrollTo(0,0);renderChips();
 }
 while(isClosed(selDay)&&selDay<6)selDay++;
 renderChips();
