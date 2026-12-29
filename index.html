@@ -1,341 +1,170 @@
-<!DOCTYPE html>
+<!<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>GPS Run</title>
+<title>حجزي | صالون النور</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
 *{box-sizing:border-box;font-family:Cairo,system-ui,sans-serif;font-variant-numeric:tabular-nums}
-body{margin:0;background:#07120d;color:#fff;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
-section{display:none;padding:16px;max-width:560px;margin:auto}section.on{display:block}
-h1{font-size:26px;margin:8px 0}h2{font-size:19px;margin:4px 0 10px}
-input,select{width:100%;padding:14px;margin:7px 0;border-radius:14px;border:1px solid rgba(212,175,55,.25);background:#0d1f16;color:#fff;font-size:16px}
-button{border:0;border-radius:16px;padding:14px 16px;font-size:16px;font-weight:700;cursor:pointer}
-.btn{background:#00c853;color:#fff;width:100%;margin:8px 0}
-.btn2{background:rgba(18,53,36,.85);color:#7dffb0;width:100%;margin:8px 0;border:1px solid rgba(255,255,255,.08)}
-.row{display:flex;gap:10px}.row button{flex:1}
-.mapWrap{position:relative;margin:12px 0}
-#map{height:62vh;border-radius:22px;overflow:hidden;background:#0a1a12;border:1px solid rgba(212,175,55,.3)}
-.leaflet-tile{filter:brightness(.68) saturate(.72) hue-rotate(10deg) contrast(1.08)}
-.hud{position:absolute;left:10px;right:10px;bottom:10px;z-index:500;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
-.hud div{background:rgba(7,18,13,.72);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:8px;text-align:center;font-size:13px}
-.hud b{display:block;font-size:22px;color:#00e676}
-#centerBtn{position:absolute;top:10px;left:10px;z-index:500;width:46px;height:46px;border-radius:50%;background:rgba(7,18,13,.8);backdrop-filter:blur(12px);color:#d4af37;font-size:20px;padding:0}
-.card{background:rgba(13,31,22,.9);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:14px;margin:10px 0}
-nav{position:fixed;bottom:0;left:0;right:0;background:rgba(7,18,13,.82);backdrop-filter:blur(14px);display:none;justify-content:space-around;padding:10px 4px calc(10px + env(safe-area-inset-bottom));border-top:1px solid rgba(212,175,55,.3);z-index:999}
-nav button{background:none;color:#9db8aa;font-size:13px;padding:8px 6px}nav button.on{color:#00e676}
-.days{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
-.day{background:#123524;border-radius:14px;padding:14px 0;text-align:center;cursor:pointer}
-.day.done{background:#00c853}
-.small{color:#9db8aa;font-size:14px}.flag{font-size:24px;text-align:center}
-.arrow{font-size:22px;color:#00e676;text-align:center;text-shadow:0 0 6px #000}
-.bar{height:12px;background:#123524;border-radius:99px;overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:#00e676;transition:width .5s}
+body{margin:0;background:#0b0b0f;color:#fff;padding:16px 16px calc(30px + env(safe-area-inset-bottom));max-width:560px;margin:auto}
+h1{margin:6px 0;font-size:30px}.gold{color:#d4af37}
+.small{color:#a8a8b3;font-size:14px}
+.card{background:#15151d;border:1px solid rgba(212,175,55,.25);border-radius:20px;padding:16px;margin:12px 0}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.chip{background:#1e1e28;border:1px solid rgba(255,255,255,.12);color:#fff;border-radius:99px;padding:10px 16px;font-size:15px;cursor:pointer}
+.chip.on{background:#d4af37;color:#111;font-weight:900;border-color:#d4af37}
+.chip:disabled{opacity:.25;text-decoration:line-through}
+input{width:100%;padding:14px;margin:7px 0;border-radius:14px;border:1px solid rgba(255,255,255,.15);background:#1e1e28;color:#fff;font-size:16px}
+.btn{background:#d4af37;color:#111;width:100%;padding:16px;border:0;border-radius:16px;font-size:18px;font-weight:900;cursor:pointer;margin:10px 0}
+.btn2{background:#1e1e28;color:#d4af37;width:100%;padding:13px;border:1px solid rgba(212,175,55,.4);border-radius:16px;font-size:15px;font-weight:700;cursor:pointer;margin:6px 0}
+.row{display:flex;gap:8px}.row button{flex:1}
+.booking{border-bottom:1px solid rgba(255,255,255,.08);padding:12px 0}
+#admin{display:none}#done{display:none;text-align:center}
+a{color:#25d366;text-decoration:none;font-weight:700}
 </style>
 </head>
 <body>
 
-<section id="auth" class="on">
-<h1>GPS Run</h1><p class="small">سجل الدخول ولا صايب حساب جديد</p>
-<input id="aName" placeholder="الاسم">
-<input id="aEmail" placeholder="الإيميل" type="email">
-<input id="aPass" placeholder="كلمة السر" type="password">
-<select id="aSport"><option>الجري</option><option>المشي</option><option>الدراجة</option></select>
-<select id="aLevel"><option>مبتدئ</option><option>متوسط</option><option>متقدم</option></select>
-<button class="btn" onclick="login()">دخول</button>
-<button class="btn2" onclick="signup()">إنشاء حساب</button>
-<p id="authMsg" class="small"></p>
-</section>
+<div id="client">
+<p class="small gold">حجزي · احجز وقتك بلا انتظار</p>
+<h1>صالون النور ✂️</h1>
+<p class="small">مفتوح من 10:00 حتى 21:00 · الأحد عطلة</p>
 
-<section id="home">
-<h1 id="hello">مرحبا بيك</h1>
-<div class="mapWrap"><div id="map"></div>
-<button id="centerBtn" onclick="centerMap()">◎</button>
-<div class="hud">
-<div><b id="dist">0.00</b>كم</div>
-<div><b id="time">00:00</b>الوقت</div>
-<div><b id="pace">--</b>د/كم</div>
-</div></div>
-<p id="gpsStatus" class="small">برك على ابدأ واقبل إذن الموقع</p>
-<div class="row">
-<button class="btn" onclick="startGPS()">ابدأ</button>
-<button class="btn2" onclick="pauseGPS()">إيقاف مؤقت</button>
-<button class="btn2" onclick="stopGPS()">إنهاء</button>
+<div class="card"><b>1. اختار الحلاق</b><div class="chips" id="barbers"></div></div>
+<div class="card"><b>2. اختار الخدمة</b><div class="chips" id="services"></div></div>
+<div class="card"><b>3. اختار النهار</b><div class="chips" id="days"></div></div>
+<div class="card"><b>4. اختار الوقت</b><div class="chips" id="slots"></div>
+<p class="small" id="slotMsg"></p></div>
+
+<div class="card"><b>5. معلوماتك</b>
+<input id="cName" placeholder="الاسم">
+<input id="cPhone" placeholder="رقم التيليفون" type="tel">
+<button class="btn" onclick="book()">احجز دابا</button>
+<p class="small" id="bookMsg"></p></div>
+
+<button class="btn2" onclick="openAdmin()">صاحب المحل</button>
 </div>
-<div class="card" id="extraStats">السعرات: 0 · الصعود: 0م</div>
-<div class="card"><h2>Splits</h2><div id="splits" class="small">كل كيلومتر غادي يبان هنا</div></div>
-</section>
 
-<section id="log"><h1>السجل</h1><div id="runsList"></div></section>
+<div id="done" class="card">
+<h1>✅ تأكد الحجز</h1>
+<p id="doneText"></p>
+<button class="btn" onclick="location.reload()">حجز آخر</button>
+</div>
 
-<section id="train">
-<h1>التدريب</h1>
-<div class="card"><h2>Interval</h2>
-<input id="iWork" type="number" value="60" placeholder="الجري بالثواني">
-<input id="iRest" type="number" value="60" placeholder="الراحة بالثواني">
-<input id="iRounds" type="number" value="8" placeholder="عدد المرات">
-<p id="iStatus">جاهز</p><div class="bar"><i id="iBar"></i></div>
-<button class="btn" onclick="startInterval()">ابدأ Interval</button>
-<button class="btn2" onclick="stopInterval()">وقف</button></div>
-<div class="card"><h2>خطة 5K</h2>
-<p>الأسبوع 1: جري دقيقة + مشي دقيقتين × 8</p><p>الأسبوع 2: جري دقيقتين + مشي دقيقة × 8</p>
-<p>الأسبوع 3: جري 5 دقائق + مشي دقيقة × 5</p><p>الأسبوع 4: جري 10 دقائق + مشي دقيقة × 3</p>
-<p>الأسبوع 5: جري 20 دقيقة</p><p>الأسبوع 6: جري 5 كيلومتر كاملة</p></div>
-<div class="card"><h2>تحدي 30 يوم</h2><div class="days" id="days"></div></div>
-</section>
-
-<section id="calc"><h1>حاسبة السرعة</h1>
-<input id="cDist" type="number" step="0.1" placeholder="المسافة بالكيلومتر">
-<input id="cMin" type="number" placeholder="الوقت بالدقائق">
-<button class="btn" onclick="calcPace()">احسب</button><p id="cOut"></p></section>
-
-<section id="profile"><h1>حسابي</h1>
-<div class="card" id="profileInfo"></div>
-<button class="btn2" onclick="exportJSON()">نسخة احتياطية JSON</button>
-<label class="btn2" style="display:block;text-align:center">استرجاع نسخة<input type="file" accept=".json" style="display:none" onchange="importJSON(this)"></label>
-<button class="btn2" onclick="logout()">تسجيل الخروج</button></section>
-
-<nav id="mainNav">
-<button class="on" onclick="tab('home',this)">GPS</button>
-<button onclick="tab('log',this)">السجل</button>
-<button onclick="tab('train',this)">تدريب</button>
-<button onclick="tab('calc',this)">حاسبة</button>
-<button onclick="tab('profile',this)">حسابي</button>
-</nav>
+<div id="admin">
+<p class="small gold">لوحة تحكم صاحب المحل</p>
+<h1>جدول الحجوزات</h1>
+<div class="card" id="adminStats"></div>
+<div class="card"><b>الحجوزات</b><div id="adminList"></div></div>
+<div class="card"><b>أثمنة الخدمات</b><div id="priceEdit"></div>
+<button class="btn" onclick="savePrices()">حفظ الأثمنة</button></div>
+<button class="btn2" onclick="closeAdmin()">رجوع لصفحة الحجز</button>
+</div>
 
 <script>
 const $=id=>document.getElementById(id);
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function safeParse(k,f){try{const r=localStorage.getItem(k);if(!r)return f;const p=JSON.parse(r);return p??f}catch(e){return f}}
-let users=safeParse("users",[]);if(!Array.isArray(users))users=[];
-let current=localStorage.getItem("currentUser")||"",runs=[],done=[];
-const saveUsers=()=>localStorage.setItem("users",JSON.stringify(users));
-const me=()=>users.find(u=>u.email===current||u.name===current);
-const passOf=u=>u.pass||u.password||"";
-const fmt=s=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(Math.round(s%60)).padStart(2,"0");
-
-function signup(){
- const name=$("aName").value.trim(),email=$("aEmail").value.trim().toLowerCase(),pass=$("aPass").value;
- if(!name||!email||!pass){$("authMsg").innerText="عمر الاسم والإيميل وكلمة السر";return}
- if(users.some(u=>(u.email||"").toLowerCase()===email)){$("authMsg").innerText="هاد الإيميل مسجل، دير دخول";return}
- users.push({name,email,pass,sport:$("aSport").value,level:$("aLevel").value,runs:[],done:[]});
- saveUsers();current=email;localStorage.setItem("currentUser",current);enterApp();
+const BARBERS=["ياسين","عمر"];
+let services=JSON.parse(localStorage.getItem("hajzi_services")||"null")||[
+ {name:"حلاقة",price:30,dur:30},
+ {name:"لحية",price:20,dur:20},
+ {name:"حلاقة + لحية",price:45,dur:45},
+ {name:"حلاقة + صباغة",price:80,dur:60}
+];
+let bookings=JSON.parse(localStorage.getItem("hajzi_bookings")||"[]");
+let selBarber=BARBERS[0],selService=0,selDay=0,selSlot=null;
+const OPEN=10*60,CLOSE=21*60;
+const fmtT=m=>String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
+function dayDate(i){const d=new Date();d.setDate(d.getDate()+i);return d}
+function dayKey(i){return dayDate(i).toISOString().slice(0,10)}
+function dayLabel(i){
+ const d=dayDate(i);
+ const names=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+ return (i===0?"اليوم":i===1?"غدا":names[d.getDay()])+" "+d.getDate()+"/"+(d.getMonth()+1);
 }
-function login(){
- const name=$("aName").value.trim().toLowerCase(),email=$("aEmail").value.trim().toLowerCase(),pass=$("aPass").value;
- const u=users.find(x=>((x.email||"").toLowerCase()===email||(x.name||"").toLowerCase()===name)&&passOf(x)===pass);
- if(!u){$("authMsg").innerText="المعلومات غلط، تأكد وعاود";return}
- current=u.email||u.name;localStorage.setItem("currentUser",current);enterApp();
+function renderChips(){
+ $("barbers").innerHTML=BARBERS.map(b=>
+  '<button class="chip '+(b===selBarber?"on":"")+'" onclick="selBarber=\''+b+'\';selSlot=null;renderChips()">'+b+'</button>').join("");
+ $("services").innerHTML=services.map((s,i)=>
+  '<button class="chip '+(i===selService?"on":"")+'" onclick="selService='+i+';selSlot=null;renderChips()">'+s.name+" · "+s.price+' درهم</button>').join("");
+ $("days").innerHTML=[0,1,2,3,4,5,6].map(i=>{
+  const closed=dayDate(i).getDay()===0;
+  return '<button class="chip '+(i===selDay?"on":"")+'" '+(closed?"disabled":"")+
+   ' onclick="selDay='+i+';selSlot=null;renderChips()">'+dayLabel(i)+(closed?" عطلة":"")+'</button>';
+ }).join("");
+ renderSlots();
 }
-function profileHTML(u){
- return "الاسم: <b>"+esc(u.name)+"</b><br>الإيميل: "+esc(u.email)+"<br>الرياضة: "+esc(u.sport||"الجري")+"<br>المستوى: "+esc(u.level||"مبتدئ")+"<br>عدد الجريات: "+runs.length+"<br>مجموع المسافة: "+runs.reduce((a,r)=>a+(r.dist||0),0).toFixed(1)+" كم";
+function isFree(start,dur){
+ return !bookings.some(b=>b.barber===selBarber&&b.day===dayKey(selDay)&&
+  start<b.start+b.dur&&b.start<start+dur);
 }
-function enterApp(){
- const u=me();if(!u){logout();return}
- runs=Array.isArray(u.runs)?u.runs:[];done=Array.isArray(u.done)?u.done:[];
- document.querySelectorAll("section").forEach(s=>s.classList.remove("on"));
- $("home").classList.add("on");$("mainNav").style.display="flex";
- $("hello").innerText="مرحبا "+u.name;
- $("profileInfo").innerHTML=profileHTML(u);
- initMap();render();renderDays();
- setTimeout(()=>{if(map)map.invalidateSize()},300);
-}
-function logout(){
- stopAll();
- current="";localStorage.removeItem("currentUser");
- document.querySelectorAll("section").forEach(s=>s.classList.remove("on"));
- $("auth").classList.add("on");$("mainNav").style.display="none";
-}
-function tab(id,b){
- if(!me()&&id!=="auth"){logout();return}
- document.querySelectorAll("section").forEach(s=>s.classList.remove("on"));
- $(id).classList.add("on");
- document.querySelectorAll("nav button").forEach(x=>x.classList.remove("on"));
- if(b)b.classList.add("on");
- if(id==="home"&&map)setTimeout(()=>map.invalidateSize(),200);
- if(id==="log")render();
- if(id==="train")renderDays();
- if(id==="profile"&&me())$("profileInfo").innerHTML=profileHTML(me());
- scrollTo(0,0);
-}
-
-let map=null,line=null,glow=null,marker=null,arrow=null,startMark=null,endMark=null,points=[],lastPos=null;
-function initMap(){
- if(map||typeof L==="undefined")return;
- map=L.map("map",{zoomControl:false}).setView([34.26,-6.58],13);
- const tiles=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,attribution:"Esri"}).addTo(map);
- let fellBack=false;
- tiles.on("tileerror",()=>{if(!fellBack){fellBack=true;map.removeLayer(tiles);
-  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"OpenStreetMap"}).addTo(map)}});
- glow=L.polyline([],{color:"#ff4d00",weight:13,opacity:.25,lineCap:"round"}).addTo(map);
- line=L.polyline([],{color:"#ff4d00",weight:5,lineCap:"round",lineJoin:"round"}).addTo(map);
- if(navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>{
-  const c=[p.coords.latitude,p.coords.longitude];lastPos=c;map.setView(c,16);
-  marker=L.circleMarker(c,{radius:8,color:"#fff",weight:3,fillColor:"#00e676",fillOpacity:1}).addTo(map);
-  $("gpsStatus").innerText="لقينا موقعك، برك ابدأ ملي تكون جاهز";
- },()=>{$("gpsStatus").innerText="ما قدرناش نلقاو الموقع، تأكد من الإذن"},{enableHighAccuracy:true,timeout:10000});
-}
-function centerMap(){if(map&&lastPos)map.setView(lastPos,16)}
-
-let watchId=null,last=null,lastAlt=null,totalM=0,elev=0,running=false,paused=false,seconds=0,timer=null,splits=[],wakeLock=null;
-function hav(a,b){const R=6371000,dLa=(b[0]-a[0])*Math.PI/180,dLo=(b[1]-a[1])*Math.PI/180;
- const x=Math.sin(dLa/2)**2+Math.cos(a[0]*Math.PI/180)*Math.cos(b[0]*Math.PI/180)*Math.sin(dLo/2)**2;
- return 2*R*Math.asin(Math.sqrt(x))}
-function showStats(){
- $("dist").innerText=(totalM/1000).toFixed(2);
- $("time").innerText=fmt(seconds);
- $("pace").innerText=totalM>50?fmt(seconds/(totalM/1000)):"--";
- $("extraStats").innerText="السعرات: "+Math.round(totalM/1000*70*1.036)+" · الصعود: "+Math.round(elev)+"م";
- $("splits").innerHTML=splits.length?splits.map((s,i)=>"كم "+(i+1)+": "+fmt(s)).join("<br>"):"كل كيلومتر غادي يبان هنا";
-}
-async function keepAwake(){try{if("wakeLock" in navigator)wakeLock=await navigator.wakeLock.request("screen")}catch(e){}}
-function startGPS(){
- if(!navigator.geolocation){alert("المتصفح ما كيدعمش GPS");return}
- if(running&&paused){paused=false;last=null;lastAlt=null;$("gpsStatus").innerText="كملنا";return}
- if(running)return;
- running=true;paused=false;points=[];last=null;lastAlt=null;totalM=0;elev=0;seconds=0;splits=[];
- if(line)line.setLatLngs([]);if(glow)glow.setLatLngs([]);
- if(startMark)map.removeLayer(startMark);if(endMark)map.removeLayer(endMark);
- keepAwake();showStats();
- timer=setInterval(()=>{if(!paused){seconds++;showStats()}},1000);
- $("gpsStatus").innerText="كنقلبو على GPS...";
- watchId=navigator.geolocation.watchPosition(pos=>{
-  if(paused)return;
-  const acc=pos.coords.accuracy;
-  if(acc>60){$("gpsStatus").innerText="إشارة GPS ضعيفة ("+Math.round(acc)+"م)";return}
-  const cur=[pos.coords.latitude,pos.coords.longitude];lastPos=cur;
-  if(last){
-   const d=hav(last,cur);if(d<2)return;if(d>60){last=cur;return}
-   const before=Math.floor(totalM/1000);totalM+=d;
-   if(Math.floor(totalM/1000)>before)splits.push(seconds-(splits.reduce((a,b)=>a+b,0)));
-  }else if(map)startMark=L.marker(cur,{icon:L.divIcon({className:"flag",html:"🟢",iconSize:[24,24]})}).addTo(map);
-  if(pos.coords.altitude!=null){
-   if(lastAlt!=null&&pos.coords.altitude-lastAlt>1)elev+=pos.coords.altitude-lastAlt;
-   lastAlt=pos.coords.altitude;
-  }
-  last=cur;points.push(cur);
-  if(line)line.addLatLng(cur);if(glow)glow.addLatLng(cur);
-  if(marker)marker.setLatLng(cur);
-  else if(map)marker=L.circleMarker(cur,{radius:8,color:"#fff",weight:3,fillColor:"#00e676",fillOpacity:1}).addTo(map);
-  if(pos.coords.heading!=null&&!isNaN(pos.coords.heading)){
-   const html='<div style="transform:rotate('+pos.coords.heading+'deg)">▲</div>';
-   if(arrow){arrow.setLatLng(cur);arrow.setIcon(L.divIcon({className:"arrow",html,iconSize:[24,24]}))}
-   else if(map)arrow=L.marker(cur,{icon:L.divIcon({className:"arrow",html,iconSize:[24,24]})}).addTo(map);
-  }
-  if(map)map.panTo(cur);
-  $("gpsStatus").innerText="GPS خدام، الدقة "+Math.round(acc)+"م";
-  showStats();
- },err=>{$("gpsStatus").innerText="خطأ GPS: "+err.message},{enableHighAccuracy:true,maximumAge:0,timeout:15000});
-}
-function pauseGPS(){if(running){paused=true;$("gpsStatus").innerText="واقف مؤقتا، برك ابدأ باش تكمل"}}
-function stopAll(){
- running=false;paused=false;
- if(watchId!==null)navigator.geolocation.clearWatch(watchId);watchId=null;
- clearInterval(timer);stopInterval();
- if(wakeLock){wakeLock.release().catch(()=>{});wakeLock=null}
-}
-function stopGPS(){
- if(!running)return;
- const wasRunning=running;stopAll();
- if(points.length&&map)endMark=L.marker(points[points.length-1],{icon:L.divIcon({className:"flag",html:"🏁",iconSize:[24,24]})}).addTo(map);
- if(totalM>20){
-  runs.unshift({date:new Date().toLocaleString("ar-MA"),dist:+(totalM/1000).toFixed(2),time:seconds,
-   cal:Math.round(totalM/1000*70*1.036),elev:Math.round(elev),splits,points});
-  const u=me();if(u){u.runs=runs;saveUsers();$("profileInfo").innerHTML=profileHTML(u)}
-  $("gpsStatus").innerText="تسجلت الجرية: "+(totalM/1000).toFixed(2)+" كم";
- }else $("gpsStatus").innerText="المسافة قصيرة بزاف، ما تسجل والو";
- render();
-}
-function render(){
- $("runsList").innerHTML=runs.length?runs.map((r,i)=>
-  '<div class="card"><b>'+r.dist+' كم</b> · '+fmt(r.time||0)+' · '+(r.cal||0)+' سعرة<br><span class="small">'+esc(r.date)+'</span>'+
-  '<button class="btn2" onclick="sharePNG('+i+')">بطاقة مشاركة PNG</button>'+
-  '<button class="btn2" onclick="exportGPX('+i+')">تصدير GPX</button>'+
-  '<button class="btn2" onclick="delRun('+i+')">مسح</button></div>').join("")
-  :'<p class="small">ما عندك حتى جرية مسجلة</p>';
-}
-function delRun(i){runs.splice(i,1);const u=me();if(u){u.runs=runs;saveUsers()}render()}
-function download(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click()}
-function exportGPX(i){
- const r=runs[i];if(!r||!r.points)return;
- const pts=r.points.map(p=>'<trkpt lat="'+p[0]+'" lon="'+p[1]+'"></trkpt>').join("");
- download(new Blob(['<?xml version="1.0"?><gpx version="1.1"><trk><name>GPS Run</name><trkseg>'+pts+'</trkseg></trk></gpx>'],{type:"application/gpx+xml"}),"run.gpx");
-}
-function sharePNG(i){
- const r=runs[i];if(!r)return;
- const c=document.createElement("canvas");c.width=1080;c.height=1080;
- const x=c.getContext("2d");x.fillStyle="#07120d";x.fillRect(0,0,1080,1080);
- x.fillStyle="#d4af37";x.font="bold 54px Cairo";x.textAlign="center";x.fillText("GPS RUN",540,110);
- if(r.points&&r.points.length>1){
-  const la=r.points.map(p=>p[0]),lo=r.points.map(p=>p[1]);
-  const mnLa=Math.min(...la),mxLa=Math.max(...la),mnLo=Math.min(...lo),mxLo=Math.max(...lo);
-  x.strokeStyle="#ff4d00";x.lineWidth=14;x.lineJoin="round";x.beginPath();
-  r.points.forEach((p,j)=>{
-   const px=140+(p[1]-mnLo)/((mxLo-mnLo)||1)*800;
-   const py=760-(p[0]-mnLa)/((mxLa-mnLa)||1)*520;
-   j?x.lineTo(px,py):x.moveTo(px,py);
-  });x.stroke();
+function renderSlots(){
+ const dur=services[selService].dur;
+ const now=new Date(),nowMin=now.getHours()*60+now.getMinutes();
+ let html="";
+ for(let t=OPEN;t+dur<=CLOSE;t+=30){
+  const past=selDay===0&&t<=nowMin;
+  const free=isFree(t,dur)&&!past;
+  html+='<button class="chip '+(selSlot===t?"on":"")+'" '+(free?"":"disabled")+
+   ' onclick="selSlot='+t+';renderSlots()">'+fmtT(t)+'</button>';
  }
- x.fillStyle="#fff";x.font="900 110px Cairo";x.fillText(r.dist+" كم",540,900);
- x.font="bold 52px Cairo";x.fillStyle="#00e676";
- x.fillText(fmt(r.time||0)+"  ·  "+(r.dist?fmt((r.time||0)/r.dist):"--")+" د/كم",540,980);
- c.toBlob(b=>download(b,"gps-run.png"));
+ $("slots").innerHTML=html;
+ $("slotMsg").innerText=selSlot===null?"الأوقات المشطبة محجوزة ولا فاتت":"اخترتي "+fmtT(selSlot)+" مع "+selBarber;
 }
-function exportJSON(){
- download(new Blob([JSON.stringify({runs,done},null,2)],{type:"application/json"}),"gps-run-backup.json");
+function book(){
+ const name=$("cName").value.trim(),phone=$("cPhone").value.trim();
+ if(selSlot===null){$("bookMsg").innerText="اختار الوقت أولا";return}
+ if(!name||phone.length<9){$("bookMsg").innerText="عمر الاسم ورقم التيليفون";return}
+ const s=services[selService];
+ if(!isFree(selSlot,s.dur)){$("bookMsg").innerText="هاد الوقت تحجز، اختار آخر";renderSlots();return}
+ bookings.push({id:Date.now(),name,phone,barber:selBarber,service:s.name,price:s.price,
+  dur:s.dur,day:dayKey(selDay),start:selSlot});
+ localStorage.setItem("hajzi_bookings",JSON.stringify(bookings));
+ $("client").style.display="none";$("done").style.display="block";
+ $("doneText").innerHTML="مرحبا <b>"+name+"</b><br>"+s.name+" مع "+selBarber+
+  "<br>"+dayLabel(selDay)+" مع "+fmtT(selSlot)+"<br>الثمن: "+s.price+" درهم";
 }
-function importJSON(input){
- const f=input.files[0];if(!f)return;
- f.text().then(t=>{
-  try{
-   const d=JSON.parse(t);
-   if(!Array.isArray(d.runs))throw 0;
-   runs=d.runs;done=Array.isArray(d.done)?d.done:[];
-   const u=me();if(u){u.runs=runs;u.done=done;saveUsers()}
-   render();renderDays();alert("تم الاسترجاع بنجاح");
-  }catch(e){alert("هاد الملف ما صالحش")}
- });
+function openAdmin(){
+ if(sessionStorage.getItem("hajzi_admin")==="1"){showAdmin();return}
+ const pin=prompt("دخل الكود السري ديال صاحب المحل");
+ if(pin===(localStorage.getItem("hajzi_pin")||"1234")){
+  sessionStorage.setItem("hajzi_admin","1");showAdmin();
+ }else if(pin!==null)alert("الكود غلط");
 }
-function renderDays(){
- $("days").innerHTML=Array.from({length:30},(_,i)=>
-  '<div class="day '+(done.includes(i+1)?"done":"")+'" onclick="toggleDay('+(i+1)+')">'+(i+1)+'</div>').join("");
+function showAdmin(){
+ $("client").style.display="none";$("done").style.display="none";$("admin").style.display="block";
+ const today=dayKey(0);
+ const todayList=bookings.filter(b=>b.day===today);
+ $("adminStats").innerHTML="<b>اليوم:</b> "+todayList.length+" حجز · "+
+  todayList.reduce((a,b)=>a+b.price,0)+" درهم متوقعة";
+ const sorted=[...bookings].sort((a,b)=>a.day.localeCompare(b.day)||a.start-b.start);
+ $("adminList").innerHTML=sorted.length?sorted.map(b=>{
+  let ph=b.phone.replace(/\D/g,"");
+  if(ph.startsWith("0"))ph="212"+ph.slice(1);
+  const msg=encodeURIComponent("مرحبا "+b.name+"، تأكد الحجز ديالك في صالون النور نهار "+b.day+" مع "+fmtT(b.start));
+  return '<div class="booking"><b>'+fmtT(b.start)+"</b> · "+b.name+" · "+b.service+
+   " مع "+b.barber+"<br><span class='small'>"+b.day+" · "+b.price+" درهم · "+b.phone+"</span><br>"+
+   '<a href="https://wa.me/'+ph+"?text="+msg+'" target="_blank">تأكيد بالواتساب</a> · '+
+   '<a href="#" style="color:#ff5252" onclick="cancelBooking('+b.id+');return false">إلغاء</a></div>';
+ }).join(""):'<p class="small">ما كاين حتى حجز</p>';
+ $("priceEdit").innerHTML=services.map((s,i)=>
+  '<label class="small">'+s.name+'</label><input id="price'+i+'" type="number" value="'+s.price+'">').join("");
 }
-function toggleDay(d){
- done=done.includes(d)?done.filter(x=>x!==d):[...done,d];
- const u=me();if(u){u.done=done;saveUsers()}renderDays();
+function cancelBooking(id){
+ bookings=bookings.filter(b=>b.id!==id);
+ localStorage.setItem("hajzi_bookings",JSON.stringify(bookings));
+ showAdmin();
 }
-let iTimer=null;
-function beep(){try{const c=new(window.AudioContext||window.webkitAudioContext)();const o=c.createOscillator();o.frequency.value=880;o.connect(c.destination);o.start();o.stop(c.currentTime+.25)}catch(e){}}
-function startInterval(){
- stopInterval();
- const work=+$("iWork").value||60,rest=+$("iRest").value||60,rounds=+$("iRounds").value||8;
- let round=1,runPhase=true,left=work,total=work;
- const draw=()=>{
-  $("iStatus").innerText="الجولة "+round+"/"+rounds+" · "+(runPhase?"جري":"راحة")+" · "+left;
-  $("iStatus").style.color=runPhase?"#00e676":"#d4af37";
-  $("iBar").style.width=((total-left)/total*100)+"%";
-  $("iBar").style.background=runPhase?"#00e676":"#d4af37";
- };
- draw();
- iTimer=setInterval(()=>{
-  left--;
-  if(left<=0){beep();
-   if(runPhase){runPhase=false;left=total=rest}
-   else{round++;if(round>rounds){stopInterval();$("iStatus").innerText="ساليتي";$("iBar").style.width="100%";return}runPhase=true;left=total=work}
-  }
-  draw();
- },1000);
+function savePrices(){
+ services.forEach((s,i)=>s.price=+$("price"+i).value||s.price);
+ localStorage.setItem("hajzi_services",JSON.stringify(services));
+ alert("تسجلو الأثمنة");
 }
-function stopInterval(){if(iTimer)clearInterval(iTimer);iTimer=null}
-function calcPace(){
- const d=+$("cDist").value,m=+$("cMin").value;
- if(!d||!m){$("cOut").innerText="عمر المسافة والوقت";return}
- $("cOut").innerText="السرعة: "+fmt(m*60/d)+" دقيقة/كم · "+(d/(m/60)).toFixed(1)+" كم/ساعة";
+function closeAdmin(){
+ $("admin").style.display="none";$("client").style.display="block";renderChips();
 }
-if(me())enterApp();else logout();
+if(dayDate(0).getDay()===0)selDay=1;
+renderChips();
 </script>
 </body>
 </html>
