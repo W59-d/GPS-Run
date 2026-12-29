@@ -25,6 +25,61 @@ nav button.on{color:#00c853}
 .tabs{display:flex;gap:8px}.tabs button{background:#222;color:#fff;border:1px solid #555}
 .tabs button.on{background:#00c853}
 #map{height:260px;border-radius:14px;margin:12px 0;background:#222}
+/* ===== إصلاحات الهاتف ===== */
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap');
+
+*{
+  font-family:'Cairo',sans-serif !important;
+  font-variant-numeric:tabular-nums;
+}
+
+body{
+  padding-bottom:calc(110px + env(safe-area-inset-bottom)) !important;
+}
+
+/* شريط التنقل */
+nav{
+  display:flex !important;
+  flex-wrap:nowrap !important;
+  overflow-x:auto !important;
+  gap:4px !important;
+  padding:6px 8px calc(6px + env(safe-area-inset-bottom)) !important;
+  scrollbar-width:none;
+}
+nav::-webkit-scrollbar{display:none}
+nav button{
+  flex:0 0 auto !important;
+  font-size:12px !important;
+  padding:8px 10px !important;
+  white-space:nowrap !important;
+}
+
+/* الأزرار ما يتزاحموش */
+.row{
+  display:grid !important;
+  grid-template-columns:repeat(auto-fit,minmax(100px,1fr)) !important;
+  gap:8px !important;
+}
+.row button{
+  width:100% !important;
+  min-height:52px;
+}
+
+/* الأرقام ديال GPS تبان واضحة */
+#gpsDist{
+  display:block;
+  font-size:44px !important;
+  font-weight:900;
+  text-align:center;
+  background:#111;
+  border:1px solid #00c853;
+  border-radius:16px;
+  padding:10px;
+  margin:10px 0;
+}
+
+/* آخر كارت ما تتغطاش */
+.card:last-child{margin-bottom:20px}
 </style></head><body>
 <header><h1>🏃 تطبيق الجري GPS</h1><div class="gold" id="hello">مرحبا بيك</div></header>
 
