@@ -223,7 +223,7 @@ let map=null,line=null,marker=null,points=[];
 function initMap(){if(map||typeof L==="undefined")return;
 map=L.map("map").setView([34.26,-6.58],13);
 L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{attribution:"Esri"}).addTo(map);
-line=L.polyline([],{color:"#00c853",weight:5}).addTo(map)}
+line=L.polyline([],{color:"#ff4d00",weight:5}).addTo(map);navigator.geolocation.getCurrentPosition(p=>{let c=[p.coords.latitude,p.coords.longitude];map.setView(c,16);marker=L.circleMarker(c,{radius:8,color:"#fff",weight:3,fillColor:"#00e676",fillOpacity:1}).addTo(map)},()=>{},{enableHighAccuracy:true,timeout:10000})}
 let watchId=null,last=null,totalM=0,sec=0,tInt=null,running=false;
 let lastTime=0,elevGain=0,lastAlt=null,splits=[],nextKm=1,lastSplitSec=0;
 function hav(a,b){let R=6371000,dLat=(b.lat-a.lat)*Math.PI/180,dLon=(b.lon-a.lon)*Math.PI/180;
