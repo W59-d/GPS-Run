@@ -222,7 +222,7 @@ return Math.round(met*w*(minutes/60))}
 let map=null,line=null,marker=null,points=[];
 function initMap(){if(map||typeof L==="undefined")return;
 map=L.map("map").setView([34.26,-6.58],13);
-L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",{attribution:"© OpenStreetMap"}).addTo(map);
+L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{attribution:"Esri"}).addTo(map);
 line=L.polyline([],{color:"#00c853",weight:5}).addTo(map)}
 let watchId=null,last=null,totalM=0,sec=0,tInt=null,running=false;
 let lastTime=0,elevGain=0,lastAlt=null,splits=[],nextKm=1,lastSplitSec=0;
