@@ -1,4 +1,4 @@
-<!<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
@@ -7,20 +7,22 @@
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;font-family:Cairo,system-ui,sans-serif;font-variant-numeric:tabular-nums}
-body{margin:0;background:#0b0b0f;color:#fff;padding:16px 16px calc(30px + env(safe-area-inset-bottom));max-width:560px;margin:auto}
+body{margin:0;background:#0b0b0f;color:#fff;padding:16px 16px calc(130px + env(safe-area-inset-bottom));max-width:560px;margin:auto}
 h1{margin:6px 0;font-size:30px}.gold{color:#d4af37}
 .small{color:#a8a8b3;font-size:14px}
 .card{background:#15151d;border:1px solid rgba(212,175,55,.25);border-radius:20px;padding:16px;margin:12px 0}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
 .chip{background:#1e1e28;border:1px solid rgba(255,255,255,.12);color:#fff;border-radius:99px;padding:10px 16px;font-size:15px;cursor:pointer}
 .chip.on{background:#d4af37;color:#111;font-weight:900;border-color:#d4af37}
+.chip.slot-on{background:#d4af37;color:#111;font-weight:900;outline:3px solid rgba(212,175,55,.45);transform:scale(1.08)}
 .chip:disabled{opacity:.25;text-decoration:line-through}
-input{width:100%;padding:14px;margin:7px 0;border-radius:14px;border:1px solid rgba(255,255,255,.15);background:#1e1e28;color:#fff;font-size:16px}
+input,select{width:100%;padding:14px;margin:7px 0;border-radius:14px;border:1px solid rgba(255,255,255,.15);background:#1e1e28;color:#fff;font-size:16px}
 .btn{background:#d4af37;color:#111;width:100%;padding:16px;border:0;border-radius:16px;font-size:18px;font-weight:900;cursor:pointer;margin:10px 0}
 .btn2{background:#1e1e28;color:#d4af37;width:100%;padding:13px;border:1px solid rgba(212,175,55,.4);border-radius:16px;font-size:15px;font-weight:700;cursor:pointer;margin:6px 0}
-.row{display:flex;gap:8px}.row button{flex:1}
+.row{display:flex;gap:8px}.row>*{flex:1}
 .booking{border-bottom:1px solid rgba(255,255,255,.08);padding:12px 0}
 #admin{display:none}#done{display:none;text-align:center}
+#summary{background:rgba(212,175,55,.1);border:1px dashed rgba(212,175,55,.5);border-radius:14px;padding:12px;margin:10px 0}
 a{color:#25d366;text-decoration:none;font-weight:700}
 </style>
 </head>
@@ -38,9 +40,10 @@ a{color:#25d366;text-decoration:none;font-weight:700}
 <p class="small" id="slotMsg"></p></div>
 
 <div class="card"><b>5. معلوماتك</b>
+<div id="summary"></div>
 <input id="cName" placeholder="الاسم">
-<input id="cPhone" placeholder="رقم التيليفون" type="tel">
-<button class="btn" onclick="book()">احجز دابا</button>
+<input id="cPhone" placeholder="رقم التيليفون" type="tel" inputmode="tel">
+<button class="btn" onclick="book()">أكد الحجز</button>
 <p class="small" id="bookMsg"></p></div>
 
 <button class="btn2" onclick="openAdmin()">صاحب المحل</button>
@@ -56,7 +59,21 @@ a{color:#25d366;text-decoration:none;font-weight:700}
 <p class="small gold">لوحة تحكم صاحب المحل</p>
 <h1>جدول الحجوزات</h1>
 <div class="card" id="adminStats"></div>
-<div class="card"><b>الحجوزات</b><div id="adminList"></div></div>
+
+<div class="card"><b>الحجوزات</b>
+<div class="chips" id="rangeFilter"></div>
+<div class="chips" id="barberFilter"></div>
+<div id="adminList"></div></div>
+
+<div class="card"><b>أوقات الراحة والعطلة</b>
+<p class="small">سد نهار كامل:</p>
+<div class="chips" id="closedDays"></div>
+<p class="small">سد وقت معين، مثلا الغدا من 13:00 لـ 14:00:</p>
+<select id="blockDay"></select>
+<div class="row"><select id="blockStart"></select><select id="blockEnd"></select></div>
+<button class="btn2" onclick="addBlock()">سد هاد الوقت</button>
+<div id="blockList"></div></div>
+
 <div class="card"><b>أثمنة الخدمات</b><div id="priceEdit"></div>
 <button class="btn" onclick="savePrices()">حفظ الأثمنة</button></div>
 <button class="btn2" onclick="closeAdmin()">رجوع لصفحة الحجز</button>
@@ -72,57 +89,79 @@ let services=JSON.parse(localStorage.getItem("hajzi_services")||"null")||[
  {name:"حلاقة + صباغة",price:80,dur:60}
 ];
 let bookings=JSON.parse(localStorage.getItem("hajzi_bookings")||"[]");
+let blocks=JSON.parse(localStorage.getItem("hajzi_blocks")||"[]");
+let closed=JSON.parse(localStorage.getItem("hajzi_closed")||"[]");
 let selBarber=BARBERS[0],selService=0,selDay=0,selSlot=null;
+let adminRange="today",adminBarber="الكل";
 const OPEN=10*60,CLOSE=21*60;
 const fmtT=m=>String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
 function dayDate(i){const d=new Date();d.setDate(d.getDate()+i);return d}
-function dayKey(i){return dayDate(i).toISOString().slice(0,10)}
+function dayKey(i){const d=dayDate(i);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function dayLabel(i){
- const d=dayDate(i);
- const names=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+ const d=dayDate(i),names=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
  return (i===0?"اليوم":i===1?"غدا":names[d.getDay()])+" "+d.getDate()+"/"+(d.getMonth()+1);
+}
+function isClosed(i){return dayDate(i).getDay()===0||closed.includes(dayKey(i))}
+function cleanPhone(p){
+ let d=String(p).replace(/\D/g,"");
+ if(d.startsWith("212"))d=d.slice(3);
+ if(d.length===9&&/^[67]/.test(d))d="0"+d;
+ return d;
+}
+function waPhone(p){const d=cleanPhone(p);return d.startsWith("0")?"212"+d.slice(1):d}
+function saveAll(){
+ localStorage.setItem("hajzi_bookings",JSON.stringify(bookings));
+ localStorage.setItem("hajzi_blocks",JSON.stringify(blocks));
+ localStorage.setItem("hajzi_closed",JSON.stringify(closed));
 }
 function renderChips(){
  $("barbers").innerHTML=BARBERS.map(b=>
   '<button class="chip '+(b===selBarber?"on":"")+'" onclick="selBarber=\''+b+'\';selSlot=null;renderChips()">'+b+'</button>').join("");
  $("services").innerHTML=services.map((s,i)=>
-  '<button class="chip '+(i===selService?"on":"")+'" onclick="selService='+i+';selSlot=null;renderChips()">'+s.name+" · "+s.price+' درهم</button>').join("");
+  '<button class="chip '+(i===selService?"on":"")+'" onclick="selService='+i+';selSlot=null;renderChips()">'+
+  s.name+" · "+s.price+" درهم · "+s.dur+' دقيقة</button>').join("");
  $("days").innerHTML=[0,1,2,3,4,5,6].map(i=>{
-  const closed=dayDate(i).getDay()===0;
-  return '<button class="chip '+(i===selDay?"on":"")+'" '+(closed?"disabled":"")+
-   ' onclick="selDay='+i+';selSlot=null;renderChips()">'+dayLabel(i)+(closed?" عطلة":"")+'</button>';
+  const c=isClosed(i);
+  return '<button class="chip '+(i===selDay?"on":"")+'" '+(c?"disabled":"")+
+   ' onclick="selDay='+i+';selSlot=null;renderChips()">'+dayLabel(i)+(c?" مسدود":"")+'</button>';
  }).join("");
  renderSlots();
 }
-function isFree(start,dur){
- return !bookings.some(b=>b.barber===selBarber&&b.day===dayKey(selDay)&&
-  start<b.start+b.dur&&b.start<start+dur);
+function overlaps(aStart,aDur,bStart,bDur){return aStart<bStart+bDur&&bStart<aStart+aDur}
+function isFree(start,dur,barber,day,ignoreId){
+ if(closed.includes(day))return false;
+ if(bookings.some(b=>b.id!==ignoreId&&b.barber===barber&&b.day===day&&overlaps(start,dur,b.start,b.dur)))return false;
+ if(blocks.some(x=>x.day===day&&overlaps(start,dur,x.start,x.end-x.start)))return false;
+ return true;
 }
 function renderSlots(){
  const dur=services[selService].dur;
  const now=new Date(),nowMin=now.getHours()*60+now.getMinutes();
  let html="";
  for(let t=OPEN;t+dur<=CLOSE;t+=30){
-  const past=selDay===0&&t<=nowMin;
-  const free=isFree(t,dur)&&!past;
-  html+='<button class="chip '+(selSlot===t?"on":"")+'" '+(free?"":"disabled")+
+  const free=isFree(t,dur,selBarber,dayKey(selDay))&&!(selDay===0&&t<=nowMin);
+  html+='<button class="chip '+(selSlot===t?"slot-on":"")+'" '+(free?"":"disabled")+
    ' onclick="selSlot='+t+';renderSlots()">'+fmtT(t)+'</button>';
  }
  $("slots").innerHTML=html;
- $("slotMsg").innerText=selSlot===null?"الأوقات المشطبة محجوزة ولا فاتت":"اخترتي "+fmtT(selSlot)+" مع "+selBarber;
+ $("slotMsg").innerText=selSlot===null?"الأوقات المشطبة محجوزة ولا مسدودة ولا فاتت":"اخترتي "+fmtT(selSlot)+" مع "+selBarber;
+ const s=services[selService];
+ $("summary").innerHTML="<b>ملخص الحجز</b><br>"+s.name+" مع "+selBarber+" · "+dayLabel(selDay)+
+  (selSlot===null?" · اختار الوقت":" · مع "+fmtT(selSlot))+
+  "<br>المدة: "+s.dur+" دقيقة · <b class='gold'>المجموع: "+s.price+" درهم</b>";
 }
 function book(){
- const name=$("cName").value.trim(),phone=$("cPhone").value.trim();
+ const name=$("cName").value.trim(),phone=cleanPhone($("cPhone").value);
  if(selSlot===null){$("bookMsg").innerText="اختار الوقت أولا";return}
- if(!name||phone.length<9){$("bookMsg").innerText="عمر الاسم ورقم التيليفون";return}
+ if(!name||phone.length!==10){$("bookMsg").innerText="عمر الاسم ورقم صحيح بحال 0612345678";return}
  const s=services[selService];
- if(!isFree(selSlot,s.dur)){$("bookMsg").innerText="هاد الوقت تحجز، اختار آخر";renderSlots();return}
+ if(!isFree(selSlot,s.dur,selBarber,dayKey(selDay))){$("bookMsg").innerText="هاد الوقت تحجز، اختار آخر";renderSlots();return}
  bookings.push({id:Date.now(),name,phone,barber:selBarber,service:s.name,price:s.price,
   dur:s.dur,day:dayKey(selDay),start:selSlot});
- localStorage.setItem("hajzi_bookings",JSON.stringify(bookings));
+ saveAll();
  $("client").style.display="none";$("done").style.display="block";
  $("doneText").innerHTML="مرحبا <b>"+name+"</b><br>"+s.name+" مع "+selBarber+
-  "<br>"+dayLabel(selDay)+" مع "+fmtT(selSlot)+"<br>الثمن: "+s.price+" درهم";
+  "<br>"+dayLabel(selDay)+" مع "+fmtT(selSlot)+"<br>المجموع: "+s.price+" درهم";
 }
 function openAdmin(){
  if(sessionStorage.getItem("hajzi_admin")==="1"){showAdmin();return}
@@ -133,27 +172,71 @@ function openAdmin(){
 }
 function showAdmin(){
  $("client").style.display="none";$("done").style.display="none";$("admin").style.display="block";
- const today=dayKey(0);
- const todayList=bookings.filter(b=>b.day===today);
- $("adminStats").innerHTML="<b>اليوم:</b> "+todayList.length+" حجز · "+
-  todayList.reduce((a,b)=>a+b.price,0)+" درهم متوقعة";
- const sorted=[...bookings].sort((a,b)=>a.day.localeCompare(b.day)||a.start-b.start);
- $("adminList").innerHTML=sorted.length?sorted.map(b=>{
-  let ph=b.phone.replace(/\D/g,"");
-  if(ph.startsWith("0"))ph="212"+ph.slice(1);
+ const today=dayKey(0),weekEnd=dayKey(6);
+ const tList=bookings.filter(b=>b.day===today);
+ const wList=bookings.filter(b=>b.day>=today&&b.day<=weekEnd);
+ $("adminStats").innerHTML="<b>اليوم:</b> "+tList.length+" حجز · "+tList.reduce((a,b)=>a+b.price,0)+
+  " درهم<br><b>هاد السيمانة:</b> "+wList.length+" حجز · "+wList.reduce((a,b)=>a+b.price,0)+" درهم متوقعة";
+ $("rangeFilter").innerHTML=[["today","اليوم"],["tomorrow","غدا"],["week","هاد السيمانة"]].map(x=>
+  '<button class="chip '+(adminRange===x[0]?"on":"")+'" onclick="adminRange=\''+x[0]+'\';showAdmin()">'+x[1]+'</button>').join("");
+ $("barberFilter").innerHTML=["الكل",...BARBERS].map(b=>
+  '<button class="chip '+(adminBarber===b?"on":"")+'" onclick="adminBarber=\''+b+'\';showAdmin()">'+b+'</button>').join("");
+ let list=bookings.filter(b=>{
+  if(adminRange==="today"&&b.day!==today)return false;
+  if(adminRange==="tomorrow"&&b.day!==dayKey(1))return false;
+  if(adminRange==="week"&&!(b.day>=today&&b.day<=weekEnd))return false;
+  if(adminBarber!=="الكل"&&b.barber!==adminBarber)return false;
+  return true;
+ }).sort((a,b)=>a.day.localeCompare(b.day)||a.start-b.start);
+ $("adminList").innerHTML=list.length?list.map(b=>{
   const msg=encodeURIComponent("مرحبا "+b.name+"، تأكد الحجز ديالك في صالون النور نهار "+b.day+" مع "+fmtT(b.start));
-  return '<div class="booking"><b>'+fmtT(b.start)+"</b> · "+b.name+" · "+b.service+
-   " مع "+b.barber+"<br><span class='small'>"+b.day+" · "+b.price+" درهم · "+b.phone+"</span><br>"+
-   '<a href="https://wa.me/'+ph+"?text="+msg+'" target="_blank">تأكيد بالواتساب</a> · '+
+  return '<div class="booking"><b>'+fmtT(b.start)+"</b> · "+b.name+" · "+b.service+" مع "+b.barber+
+   "<br><span class='small'>"+b.day+" · "+b.price+" درهم · "+cleanPhone(b.phone)+"</span><br>"+
+   '<a href="https://wa.me/'+waPhone(b.phone)+"?text="+msg+'" target="_blank">تأكيد بالواتساب</a> · '+
+   '<a href="#" style="color:#d4af37" onclick="editBooking('+b.id+');return false">تبديل الوقت</a> · '+
    '<a href="#" style="color:#ff5252" onclick="cancelBooking('+b.id+');return false">إلغاء</a></div>';
- }).join(""):'<p class="small">ما كاين حتى حجز</p>';
+ }).join(""):'<p class="small">ما كاين حتى حجز في هاد الفلتر</p>';
+ $("closedDays").innerHTML=[0,1,2,3,4,5,6].map(i=>{
+  const c=closed.includes(dayKey(i)),sun=dayDate(i).getDay()===0;
+  return '<button class="chip '+(c||sun?"on":"")+'" '+(sun?"disabled":"")+
+   ' onclick="toggleClosed('+i+')">'+dayLabel(i)+(sun?" عطلة":c?" مسدود":"")+'</button>';
+ }).join("");
+ $("blockDay").innerHTML=[0,1,2,3,4,5,6].map(i=>'<option value="'+i+'">'+dayLabel(i)+'</option>').join("");
+ let times="";for(let t=OPEN;t<=CLOSE;t+=30)times+='<option value="'+t+'">'+fmtT(t)+'</option>';
+ $("blockStart").innerHTML=times;$("blockEnd").innerHTML=times;
+ $("blockStart").value=13*60;$("blockEnd").value=14*60;
+ $("blockList").innerHTML=blocks.length?blocks.map((x,i)=>
+  '<div class="booking">'+x.day+" · من "+fmtT(x.start)+" لـ "+fmtT(x.end)+
+  ' · <a href="#" style="color:#ff5252" onclick="delBlock('+i+');return false">حيد</a></div>').join("")
+  :'<p class="small">ما كاين حتى وقت مسدود</p>';
  $("priceEdit").innerHTML=services.map((s,i)=>
-  '<label class="small">'+s.name+'</label><input id="price'+i+'" type="number" value="'+s.price+'">').join("");
+  '<label class="small">'+s.name+" ("+s.dur+' دقيقة)</label><input id="price'+i+'" type="number" value="'+s.price+'">').join("");
+}
+function toggleClosed(i){
+ const k=dayKey(i);
+ closed=closed.includes(k)?closed.filter(x=>x!==k):[...closed,k];
+ saveAll();showAdmin();
+}
+function addBlock(){
+ const start=+$("blockStart").value,end=+$("blockEnd").value;
+ if(end<=start){alert("وقت النهاية خاصو يكون بعد البداية");return}
+ blocks.push({day:dayKey(+$("blockDay").value),start,end});
+ saveAll();showAdmin();
+}
+function delBlock(i){blocks.splice(i,1);saveAll();showAdmin()}
+function editBooking(id){
+ const b=bookings.find(x=>x.id===id);
+ const v=prompt("الوقت الجديد بحال 14:30",fmtT(b.start));
+ if(!v)return;
+ const m=v.match(/^(\d{1,2}):(\d{2})$/);
+ if(!m){alert("كتب الوقت بحال 14:30");return}
+ const t=+m[1]*60+ +m[2];
+ if(t<OPEN||t+b.dur>CLOSE){alert("هاد الوقت خارج ساعات الخدمة");return}
+ if(!isFree(t,b.dur,b.barber,b.day,id)){alert("هاد الوقت محجوز ولا مسدود");return}
+ b.start=t;saveAll();showAdmin();
 }
 function cancelBooking(id){
- bookings=bookings.filter(b=>b.id!==id);
- localStorage.setItem("hajzi_bookings",JSON.stringify(bookings));
- showAdmin();
+ bookings=bookings.filter(b=>b.id!==id);saveAll();showAdmin();
 }
 function savePrices(){
  services.forEach((s,i)=>s.price=+$("price"+i).value||s.price);
@@ -163,7 +246,7 @@ function savePrices(){
 function closeAdmin(){
  $("admin").style.display="none";$("client").style.display="block";renderChips();
 }
-if(dayDate(0).getDay()===0)selDay=1;
+while(isClosed(selDay)&&selDay<6)selDay++;
 renderChips();
 </script>
 </body>
