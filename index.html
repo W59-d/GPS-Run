@@ -2,259 +2,156 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>حجزي | صالون النور</title>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مطعم النور - قائمة الطعام</title>
 <style>
-*{box-sizing:border-box;font-family:Cairo,system-ui,sans-serif;font-variant-numeric:tabular-nums}
-body{margin:0;background:#0b0b0f;color:#fff;padding:16px 16px calc(130px + env(safe-area-inset-bottom));max-width:560px;margin:auto}
-h1{margin:6px 0;font-size:30px}.gold{color:#d4af37}
-.small{color:#a8a8b3;font-size:14px}
-.card{background:#15151d;border:1px solid rgba(212,175,55,.25);border-radius:20px;padding:16px;margin:12px 0}
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
-.chip{background:#1e1e28;border:1px solid rgba(255,255,255,.12);color:#fff;border-radius:99px;padding:10px 16px;font-size:15px;cursor:pointer}
-.chip.on{background:#d4af37;color:#111;font-weight:900;border-color:#d4af37}
-.chip.slot-on{background:#d4af37;color:#111;font-weight:900;outline:3px solid rgba(212,175,55,.45);transform:scale(1.08)}
-.chip:disabled{opacity:.25;text-decoration:line-through}
-input,select{width:100%;padding:14px;margin:7px 0;border-radius:14px;border:1px solid rgba(255,255,255,.15);background:#1e1e28;color:#fff;font-size:16px}
-.btn{background:#d4af37;color:#111;width:100%;padding:16px;border:0;border-radius:16px;font-size:18px;font-weight:900;cursor:pointer;margin:10px 0}
-.btn2{background:#1e1e28;color:#d4af37;width:100%;padding:13px;border:1px solid rgba(212,175,55,.4);border-radius:16px;font-size:15px;font-weight:700;cursor:pointer;margin:6px 0}
-.row{display:flex;gap:8px}.row>*{flex:1}
-.booking{border-bottom:1px solid rgba(255,255,255,.08);padding:12px 0}
-#admin{display:none}#done{display:none;text-align:center}
-#summary{background:rgba(212,175,55,.1);border:1px dashed rgba(212,175,55,.5);border-radius:14px;padding:12px;margin:10px 0}
-a{color:#25d366;text-decoration:none;font-weight:700}
+*{box-sizing:border-box;font-family:system-ui,sans-serif}
+body{margin:0;background:#f6f6f8;color:#12233f}
+header{background:#0b2340;color:#fff;padding:16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0}
+header b{font-size:20px}
+.table{background:#12365f;padding:6px 12px;border-radius:20px;border:1px solid #ff7a00}
+.cats{display:flex;gap:8px;padding:12px;overflow:auto}
+.cats button{border:0;padding:10px 16px;border-radius:14px;background:#fff;font-weight:700}
+.cats button.on{background:#ff7a00;color:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 12px 110px}
+.card{background:#fff;border-radius:18px;padding:12px}
+.card h3{margin:4px 0;font-size:16px}
+.card p{margin:0;color:#777;font-size:13px}
+.price{color:#ff7a00;font-weight:800;font-size:18px}
+.add{float:left;background:#ff7a00;color:#fff;border:0;width:34px;height:34px;border-radius:50%;font-size:20px}
+.bar{position:fixed;bottom:0;left:0;right:0;background:#fff;padding:12px;box-shadow:0 -4px 20px #0002}
+.btn{width:100%;border:0;padding:15px;border-radius:14px;background:#ff7a00;color:#fff;font-size:17px;font-weight:800}
+.btn:disabled{background:#ccc}
+.view{display:none;padding:14px;padding-bottom:110px}
+.view.on{display:block}
+.ticket,.order{background:#fff;border-radius:18px;padding:18px;margin-bottom:12px;text-align:center}
+.num{font-size:54px;color:#ff7a00;font-weight:900}
+.status{background:#fff1e5;color:#e56a00;padding:6px 14px;border-radius:20px;font-weight:700}
+.row{display:flex;justify-content:space-between;padding:8px 0}
+.green{background:#16a34a}.navy{background:#0b2340}
+.half{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+small{color:#888}
 </style>
 </head>
 <body>
 
-<div id="client">
-<p class="small gold">حجزي · احجز وقتك بلا انتظار</p>
-<h1>صالون النور ✂️</h1>
-<p class="small">مفتوح من 10:00 حتى 21:00 · الأحد عطلة</p>
+<header>
+  <b>🔥 مطعم النور</b>
+  <span class="table" id="tableLabel">الطاولة 1</span>
+</header>
 
-<div class="card"><b>1. اختار الحلاق</b><div class="chips" id="barbers"></div></div>
-<div class="card"><b>2. اختار الخدمة</b><div class="chips" id="services"></div></div>
-<div class="card"><b>3. اختار النهار</b><div class="chips" id="days"></div></div>
-<div class="card"><b>4. اختار الوقت</b><div class="chips" id="slots"></div>
-<p class="small" id="slotMsg"></p></div>
+<section id="menuView" class="view on" style="padding:0">
+  <div class="cats" id="cats"></div>
+  <div class="grid" id="grid"></div>
+</section>
 
-<div class="card"><b>5. معلوماتك</b>
-<div id="summary"></div>
-<input id="cName" placeholder="الاسم">
-<input id="cPhone" placeholder="رقم التيليفون" type="tel" inputmode="tel">
-<button class="btn" onclick="book()">أكد الحجز</button>
-<p class="small" id="bookMsg"></p></div>
+<section id="cartView" class="view">
+  <h2>سلة الطلب</h2>
+  <div class="ticket" id="cartBox"></div>
+  <button class="btn" onclick="sendOrder()">إرسال الطلب</button>
+  <p style="text-align:center"><small>الدفع عند استلام الطلب</small></p>
+</section>
 
-<button class="btn2" onclick="openAdmin()">صاحب المحل</button>
-</div>
+<section id="ticketView" class="view">
+  <h2 style="text-align:center">تذكرة الطلب</h2>
+  <div class="ticket" id="ticketBox"></div>
+  <button class="btn navy" onclick="show('menuView')">رجوع إلى القائمة</button>
+</section>
 
-<div id="done" class="card">
-<h1>✅ تأكد الحجز</h1>
-<p id="doneText"></p>
-<button class="btn" onclick="location.reload()">حجز آخر</button>
-</div>
+<section id="adminView" class="view">
+  <h2>لوحة الاستقبال</h2>
+  <div id="orders"></div>
+</section>
 
-<div id="admin">
-<p class="small gold">لوحة تحكم صاحب المحل</p>
-<h1>جدول الحجوزات</h1>
-<div class="card" id="adminStats"></div>
-
-<div class="card"><b>الحجوزات</b>
-<div class="chips" id="rangeFilter"></div>
-<div class="chips" id="barberFilter"></div>
-<div id="adminList"></div></div>
-
-<div class="card"><b>أوقات الراحة والعطلة</b>
-<p class="small">سد نهار كامل:</p>
-<div class="chips" id="closedDays"></div>
-<p class="small">سد وقت معين، مثلا الغدا من 13:00 لـ 14:00:</p>
-<select id="blockDay"></select>
-<div class="row"><select id="blockStart"></select><select id="blockEnd"></select></div>
-<button class="btn2" onclick="addBlock()">سد هاد الوقت</button>
-<div id="blockList"></div></div>
-
-<div class="card"><b>أثمنة الخدمات</b><div id="priceEdit"></div>
-<button class="btn" onclick="savePrices()">حفظ الأثمنة</button></div>
-<button class="btn2" onclick="closeAdmin()">رجوع لصفحة الحجز</button>
+<div class="bar" id="bar">
+  <button class="btn" id="cartBtn" onclick="openCart()" disabled>سلة الطلب - 0 درهم</button>
+  <p style="text-align:center;margin:8px 0 0">
+    <a href="#" onclick="openAdmin();return false">دخول الاستقبال</a>
+  </p>
 </div>
 
 <script>
-const $=id=>document.getElementById(id);
-const BARBERS=["ياسين","عمر"];
-let services=JSON.parse(localStorage.getItem("hajzi_services2")||"null")||[
- {name:"حلاقة",price:40,dur:30},
- {name:"لحية",price:25,dur:20},
- {name:"حلاقة + لحية",price:60,dur:45},
- {name:"حلاقة + صباغة",price:100,dur:60}
+const params=new URLSearchParams(location.search);
+const tableNo=params.get('table')||1;
+document.getElementById('tableLabel').textContent='الطاولة '+tableNo;
+
+const products=[
+ {id:1,cat:'التاكوس',name:'تاكوس دجاج',desc:'دجاج، بطاطس، صلصة الجبن',price:35,emoji:'🌯'},
+ {id:2,cat:'التاكوس',name:'تاكوس مشكل',desc:'دجاج ولحم، بطاطس، صلصة الجبن',price:45,emoji:'🌯'},
+ {id:3,cat:'التاكوس',name:'تاكوس لحم مفروم',desc:'لحم مفروم، بطاطس، صلصة',price:38,emoji:'🌯'},
+ {id:4,cat:'البيتزا',name:'بيتزا مارغريتا',desc:'طماطم، موزاريلا',price:35,emoji:'🍕'},
+ {id:5,cat:'العصائر',name:'عصير الأفوكادو',desc:'أفوكادو، حليب، لوز',price:20,emoji:'🥑'},
+ {id:6,cat:'المشروبات',name:'مشروب غازي',desc:'33 سنتيلتر',price:7,emoji:'🥤'}
 ];
-let bookings=JSON.parse(localStorage.getItem("hajzi_bookings")||"[]");
-let blocks=JSON.parse(localStorage.getItem("hajzi_blocks")||"[]");
-let closed=JSON.parse(localStorage.getItem("hajzi_closed")||"[]");
-let selBarber=BARBERS[0],selService=0,selDay=0,selSlot=null;
-let adminRange="week",adminBarber="الكل";
-const OPEN=10*60,CLOSE=21*60;
-const fmtT=m=>String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
-function dayDate(i){const d=new Date();d.setDate(d.getDate()+i);return d}
-function dayKey(i){const d=dayDate(i);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
-function dayLabel(i){
- const d=dayDate(i),names=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
- return (i===0?"اليوم":i===1?"غدا":names[d.getDay()])+" "+d.getDate()+"/"+(d.getMonth()+1);
+let cat='التاكوس', cart={}, lastOrder=null;
+const statusText={pending:'بانتظار الموافقة',accepted:'قيد التحضير',ready:'جاهز',paid:'تم الدفع'};
+
+function show(id){
+ document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
+ document.getElementById(id).classList.add('on');
+ document.getElementById('bar').style.display=id==='menuView'?'block':'none';
 }
-function isClosed(i){return dayDate(i).getDay()===0||closed.includes(dayKey(i))}
-function cleanPhone(p){
- let d=String(p).replace(/\D/g,"");
- if(d.startsWith("212"))d=d.slice(3);
- if(d.length===9&&/^[67]/.test(d))d="0"+d;
- return d;
+function renderCats(){
+ const cats=[...new Set(products.map(p=>p.cat))];
+ document.getElementById('cats').innerHTML=cats.map(c=>
+  `<button class="${c===cat?'on':''}" onclick="cat='${c}';renderCats();renderMenu()">${c}</button>`).join('');
 }
-function waPhone(p){const d=cleanPhone(p);return d.startsWith("0")?"212"+d.slice(1):d}
-function saveAll(){
- localStorage.setItem("hajzi_bookings",JSON.stringify(bookings));
- localStorage.setItem("hajzi_blocks",JSON.stringify(blocks));
- localStorage.setItem("hajzi_closed",JSON.stringify(closed));
+function renderMenu(){
+ document.getElementById('grid').innerHTML=products.filter(p=>p.cat===cat).map(p=>`
+  <div class="card"><div style="font-size:44px;text-align:center">${p.emoji}</div>
+  <h3>${p.name}</h3><p>${p.desc}</p>
+  <div class="price">${p.price} درهم <button class="add" onclick="add(${p.id})">+</button></div></div>`).join('');
 }
-function renderChips(){
- $("barbers").innerHTML=BARBERS.map(b=>
-  '<button class="chip '+(b===selBarber?"on":"")+'" onclick="selBarber=\''+b+'\';selSlot=null;renderChips()">'+b+'</button>').join("");
- $("services").innerHTML=services.map((s,i)=>
-  '<button class="chip '+(i===selService?"on":"")+'" onclick="selService='+i+';selSlot=null;renderChips()">'+
-  s.name+" · "+s.price+" درهم · "+s.dur+' دقيقة</button>').join("");
- $("days").innerHTML=[0,1,2,3,4,5,6].map(i=>{
-  const c=isClosed(i);
-  return '<button class="chip '+(i===selDay?"on":"")+'" '+(c?"disabled":"")+
-   ' onclick="selDay='+i+';selSlot=null;renderChips()">'+dayLabel(i)+(c?" مسدود":"")+'</button>';
- }).join("");
- renderSlots();
+function total(){return Object.entries(cart).reduce((s,[id,q])=>s+products.find(p=>p.id==id).price*q,0)}
+function add(id){cart[id]=(cart[id]||0)+1;updateBar()}
+function updateBar(){
+ const b=document.getElementById('cartBtn');
+ b.textContent='سلة الطلب - '+total()+' درهم';
+ b.disabled=total()===0;
 }
-function overlaps(aStart,aDur,bStart,bDur){return aStart<bStart+bDur&&bStart<aStart+aDur}
-function isFree(start,dur,barber,day,ignoreId){
- if(closed.includes(day))return false;
- if(bookings.some(b=>b.id!==ignoreId&&b.barber===barber&&b.day===day&&overlaps(start,dur,b.start,b.dur)))return false;
- if(blocks.some(x=>x.day===day&&overlaps(start,dur,x.start,x.end-x.start)))return false;
- return true;
+function openCart(){
+ document.getElementById('cartBox').innerHTML=
+  Object.entries(cart).map(([id,q])=>{const p=products.find(x=>x.id==id);
+   return `<div class="row"><span>${p.name} × ${q}</span><b>${p.price*q} درهم</b></div>`}).join('')
+  +`<hr><div class="row"><span>المجموع</span><b>${total()} درهم</b></div>`;
+ show('cartView');
 }
-function renderSlots(){
- $("bookMsg").innerText="";
- const dur=services[selService].dur;
- const now=new Date(),nowMin=now.getHours()*60+now.getMinutes();
- let html="";
- for(let t=OPEN;t+dur<=CLOSE;t+=30){
-  const free=isFree(t,dur,selBarber,dayKey(selDay))&&!(selDay===0&&t<=nowMin);
-  html+='<button class="chip '+(selSlot===t?"slot-on":"")+'" '+(free?"":"disabled")+
-   ' onclick="selSlot='+t+';renderSlots()">'+fmtT(t)+'</button>';
- }
- $("slots").innerHTML=html;
- $("slotMsg").innerText=selSlot===null?"الأوقات المشطبة محجوزة ولا مسدودة ولا فاتت":"اخترتي "+fmtT(selSlot)+" مع "+selBarber;
- const s=services[selService];
- $("summary").innerHTML="<b>ملخص الحجز</b><br>"+s.name+" مع "+selBarber+" · "+dayLabel(selDay)+
-  (selSlot===null?" · اختار الوقت":" · مع "+fmtT(selSlot))+
-  "<br>المدة: "+s.dur+" دقيقة · <b class='gold'>المجموع: "+s.price+" درهم</b>";
+function getOrders(){return JSON.parse(localStorage.getItem('orders')||'[]')}
+function saveOrders(o){localStorage.setItem('orders',JSON.stringify(o))}
+function sendOrder(){
+ const orders=getOrders();
+ lastOrder={id:orders.length+1,table:tableNo,total:total(),status:'pending',
+  items:Object.entries(cart).map(([id,q])=>products.find(p=>p.id==id).name+' × '+q),
+  time:new Date().toLocaleTimeString('ar-MA',{hour:'2-digit',minute:'2-digit'})};
+ orders.push(lastOrder);saveOrders(orders);cart={};updateBar();renderTicket();show('ticketView');
 }
-function book(){
- const name=$("cName").value.trim(),phone=cleanPhone($("cPhone").value);
- if(selSlot===null){$("bookMsg").innerText="اختار الوقت أولا";return}
- if(!name||phone.length!==10){$("bookMsg").innerText="عمر الاسم ورقم صحيح بحال 0612345678";return}
- const s=services[selService];
- if(!isFree(selSlot,s.dur,selBarber,dayKey(selDay))){
-  selSlot=null;renderSlots();
-  $("bookMsg").innerText="هاد الوقت تحجز، اختار آخر";return;
- }
- bookings.push({id:Date.now(),name,phone,barber:selBarber,service:s.name,price:s.price,
-  dur:s.dur,day:dayKey(selDay),start:selSlot});
- saveAll();
- $("client").style.display="none";$("done").style.display="block";
- window.scrollTo(0,0);
- $("doneText").innerHTML="مرحبا <b>"+name+"</b><br>"+s.name+" مع "+selBarber+
-  "<br>"+dayLabel(selDay)+" مع "+fmtT(selSlot)+"<br>المجموع: "+s.price+" درهم";
+function renderTicket(){
+ const o=getOrders().find(x=>x.id===lastOrder.id)||lastOrder;
+ document.getElementById('ticketBox').innerHTML=`
+  <div>رقم الطلب</div><div class="num">${o.id}</div>
+  <p>الطاولة ${o.table} - الوقت ${o.time}</p>
+  <p><span class="status">${statusText[o.status]}</span></p>
+  ${o.items.map(i=>`<div class="row"><span>${i}</span></div>`).join('')}
+  <hr><div class="row"><span>المجموع</span><b>${o.total} درهم</b></div>`;
 }
-function openAdmin(){
- if(sessionStorage.getItem("hajzi_admin")==="1"){showAdmin();return}
- const pin=prompt("دخل الكود السري ديال صاحب المحل");
- if(pin===(localStorage.getItem("hajzi_pin")||"1234")){
-  sessionStorage.setItem("hajzi_admin","1");showAdmin();
- }else if(pin!==null)alert("الكود غلط");
+function openAdmin(){renderOrders();show('adminView')}
+function setStatus(id,st){
+ const orders=getOrders();orders.find(o=>o.id===id).status=st;saveOrders(orders);renderOrders();
 }
-function showAdmin(){
- $("client").style.display="none";$("done").style.display="none";$("admin").style.display="block";
- window.scrollTo(0,0);
- const today=dayKey(0),weekEnd=dayKey(6);
- const tList=bookings.filter(b=>b.day===today);
- const wList=bookings.filter(b=>b.day>=today&&b.day<=weekEnd);
- $("adminStats").innerHTML="<b>اليوم:</b> "+tList.length+" حجز · "+tList.reduce((a,b)=>a+b.price,0)+
-  " درهم<br><b>هاد السيمانة:</b> "+wList.length+" حجز · "+wList.reduce((a,b)=>a+b.price,0)+" درهم متوقعة";
- $("rangeFilter").innerHTML=[["today","اليوم"],["tomorrow","غدا"],["week","هاد السيمانة"]].map(x=>
-  '<button class="chip '+(adminRange===x[0]?"on":"")+'" onclick="adminRange=\''+x[0]+'\';showAdmin()">'+x[1]+'</button>').join("");
- $("barberFilter").innerHTML=["الكل",...BARBERS].map(b=>
-  '<button class="chip '+(adminBarber===b?"on":"")+'" onclick="adminBarber=\''+b+'\';showAdmin()">'+b+'</button>').join("");
- let list=bookings.filter(b=>{
-  if(adminRange==="today"&&b.day!==today)return false;
-  if(adminRange==="tomorrow"&&b.day!==dayKey(1))return false;
-  if(adminRange==="week"&&!(b.day>=today&&b.day<=weekEnd))return false;
-  if(adminBarber!=="الكل"&&b.barber!==adminBarber)return false;
-  return true;
- }).sort((a,b)=>a.day.localeCompare(b.day)||a.start-b.start);
- $("adminList").innerHTML=list.length?list.map(b=>{
-  const msg=encodeURIComponent("مرحبا "+b.name+"، تأكد الحجز ديالك في صالون النور نهار "+b.day+" مع "+fmtT(b.start));
-  return '<div class="booking"><b>'+fmtT(b.start)+"</b> · "+b.name+" · "+b.service+" مع "+b.barber+
-   "<br><span class='small'>"+b.day+" · "+b.price+" درهم · "+cleanPhone(b.phone)+"</span><br>"+
-   '<a href="https://wa.me/'+waPhone(b.phone)+"?text="+msg+'" target="_blank">تأكيد بالواتساب</a> · '+
-   '<a href="#" style="color:#d4af37" onclick="editBooking('+b.id+');return false">تبديل الوقت</a> · '+
-   '<a href="#" style="color:#ff5252" onclick="cancelBooking('+b.id+');return false">إلغاء</a></div>';
- }).join(""):'<p class="small">ما كاين حتى حجز في هاد الفلتر</p>';
- $("closedDays").innerHTML=[0,1,2,3,4,5,6].map(i=>{
-  const c=closed.includes(dayKey(i)),sun=dayDate(i).getDay()===0;
-  return '<button class="chip '+(c||sun?"on":"")+'" '+(sun?"disabled":"")+
-   ' onclick="toggleClosed('+i+')">'+dayLabel(i)+(sun?" عطلة":c?" مسدود":"")+'</button>';
- }).join("");
- $("blockDay").innerHTML=[0,1,2,3,4,5,6].map(i=>'<option value="'+i+'">'+dayLabel(i)+'</option>').join("");
- let times="";for(let t=OPEN;t<=CLOSE;t+=30)times+='<option value="'+t+'">'+fmtT(t)+'</option>';
- $("blockStart").innerHTML=times;$("blockEnd").innerHTML=times;
- $("blockStart").value=13*60;$("blockEnd").value=14*60;
- $("blockList").innerHTML=blocks.length?blocks.map((x,i)=>
-  '<div class="booking">'+x.day+" · من "+fmtT(x.start)+" لـ "+fmtT(x.end)+
-  ' · <a href="#" style="color:#ff5252" onclick="delBlock('+i+');return false">حيد</a></div>').join("")
-  :'<p class="small">ما كاين حتى وقت مسدود</p>';
- $("priceEdit").innerHTML=services.map((s,i)=>
-  '<label class="small">'+s.name+" ("+s.dur+' دقيقة)</label><input id="price'+i+'" type="number" value="'+s.price+'">').join("");
+function renderOrders(){
+ const orders=getOrders().slice().reverse();
+ document.getElementById('orders').innerHTML=orders.length?orders.map(o=>`
+  <div class="order"><b>طلب جديد - رقم ${o.id}</b>
+  <p>الطاولة ${o.table} - ${o.time}</p>
+  <p>${o.items.join('<br>')}</p>
+  <p class="price">${o.total} درهم</p>
+  <p><span class="status">${statusText[o.status]}</span></p>
+  <div class="half">
+   <button class="btn green" onclick="setStatus(${o.id},'accepted')">موافقة</button>
+   <button class="btn" onclick="setStatus(${o.id},'ready')">جاهز</button>
+  </div></div>`).join(''):'<p>لا توجد طلبات بعد</p>';
 }
-function toggleClosed(i){
- const k=dayKey(i);
- closed=closed.includes(k)?closed.filter(x=>x!==k):[...closed,k];
- saveAll();showAdmin();
-}
-function addBlock(){
- const start=+$("blockStart").value,end=+$("blockEnd").value;
- if(end<=start){alert("وقت النهاية خاصو يكون بعد البداية");return}
- blocks.push({day:dayKey(+$("blockDay").value),start,end});
- saveAll();showAdmin();
-}
-function delBlock(i){blocks.splice(i,1);saveAll();showAdmin()}
-function editBooking(id){
- const b=bookings.find(x=>x.id===id);
- const v=prompt("الوقت الجديد بحال 14:30",fmtT(b.start));
- if(!v)return;
- const m=v.match(/^(\d{1,2}):(\d{2})$/);
- if(!m){alert("كتب الوقت بحال 14:30");return}
- const t=+m[1]*60+ +m[2];
- if(t<OPEN||t+b.dur>CLOSE){alert("هاد الوقت خارج ساعات الخدمة");return}
- if(!isFree(t,b.dur,b.barber,b.day,id)){alert("هاد الوقت محجوز ولا مسدود");return}
- b.start=t;saveAll();showAdmin();
-}
-function cancelBooking(id){
- bookings=bookings.filter(b=>b.id!==id);saveAll();showAdmin();
-}
-function savePrices(){
- services.forEach((s,i)=>s.price=+$("price"+i).value||s.price);
- localStorage.setItem("hajzi_services2",JSON.stringify(services));
- alert("تسجلو الأثمنة");
-}
-function closeAdmin(){
- $("admin").style.display="none";$("client").style.display="block";
- window.scrollTo(0,0);renderChips();
-}
-while(isClosed(selDay)&&selDay<6)selDay++;
-renderChips();
+renderCats();renderMenu();
 </script>
 </body>
 </html>
